@@ -1,16 +1,20 @@
 import {
 	clampNumber,
+	colorToHsl,
 	colorWithAlpha,
+	getContrastTextColor,
 	sanitizeCssColor,
 	sanitizeCssLength,
 	sanitizeFontList,
+	shiftColorLightness,
 } from "./cssUtils";
-import { DEFAULT_HEADINGS, DEFAULT_SETTINGS, FONT_CN_ALIASES } from "./presets";
+import { DEFAULT_HEADINGS, DEFAULT_SEMANTIC_COLORS, DEFAULT_SETTINGS, FONT_CN_ALIASES } from "./presets";
 import {
 	FormatStylesSettings,
 	HeadingLevelStyle,
 	HeadingsSettings,
 	HighlightShape,
+	SemanticColorsSettings,
 	TagShape,
 	ThingsCustomizerSettings,
 	ZonePalette,
@@ -32,12 +36,42 @@ function buildPaletteVars(palette: ZonePalette, isDark: boolean): string {
 	const textNormal = sanitizeCssColor(palette.textNormal, fallback.textNormal);
 	const textMuted = sanitizeCssColor(palette.textMuted, fallback.textMuted);
 	const accentColor = sanitizeCssColor(palette.accentColor, fallback.accentColor);
+
+	const accentHsl = colorToHsl(accentColor);
+	const baseHsl = colorToHsl(bgPrimary, isDark ? { h: 215, s: 44, l: 5 } : { h: 210, s: 20, l: 98 });
+	const accent1 = shiftColorLightness(accentColor, isDark ? -4 : 4, accentColor);
+	const accent2 = shiftColorLightness(accentColor, isDark ? 6 : 8, accentColor);
+	const accentHover = shiftColorLightness(accentColor, isDark ? 7 : -7, accentColor);
+	const textOnAccent = getContrastTextColor(accentColor);
 	const hoverTint = colorWithAlpha(accentColor, isDark ? 0.1 : 0.08, "rgba(34, 211, 238, 0.10)");
 	const activeTint = colorWithAlpha(accentColor, 0.14, "rgba(34, 211, 238, 0.14)");
+	const selectionTint = colorWithAlpha(accentColor, 0.25, "rgba(34, 211, 238, 0.25)");
 
 	const primaryAlt = isDark ? "#0D1524" : "#F8FAFC";
 	const cardBg = isDark ? "rgba(255, 255, 255, 0.025)" : "rgba(15, 23, 42, 0.025)";
 	return `
+		--base-h: ${baseHsl.h};
+		--base-s: ${baseHsl.s}%;
+		${isDark ? `--base-d: ${baseHsl.l}%;` : `--base-l: ${baseHsl.l}%;`}
+		--accent-h: ${accentHsl.h};
+		--accent-s: ${accentHsl.s}%;
+		--accent-l: ${accentHsl.l}%;
+		--accent-d: ${accentHsl.l}%;
+		--color-accent-hsl: ${accentHsl.h}, ${accentHsl.s}%, ${accentHsl.l}%;
+		--interactive-accent-hsl: ${accentHsl.h}, ${accentHsl.s}%, ${accentHsl.l}%;
+		--color-accent: ${accentColor};
+		--color-accent-1: ${accent1};
+		--color-accent-2: ${accent2};
+		--interactive-accent: ${accentColor};
+		--interactive-accent-hover: ${accentHover};
+		--text-on-accent: ${textOnAccent};
+		--text-accent: ${accentColor};
+		--text-accent-hover: ${accentHover};
+		--link-color: ${accentColor};
+		--link-color-hover: ${accentHover};
+		--link-external-color: ${accentColor};
+		--link-external-color-hover: ${accentHover};
+		--text-selection: ${selectionTint};
 		--background-primary: ${bgPrimary};
 		--background-primary-alt: ${primaryAlt};
 		--background-secondary: ${bgLeftSidebar};
@@ -50,9 +84,6 @@ function buildPaletteVars(palette: ZonePalette, isDark: boolean): string {
 		--tab-background-active: ${bgActiveTab};
 		--text-normal: ${textNormal};
 		--text-muted: ${textMuted};
-		--text-accent: ${accentColor};
-		--text-accent-hover: ${accentColor};
-		--interactive-accent: ${accentColor};
 		--tc-bg-topbar: ${bgTopBar};
 		--tc-bg-active-tab: ${bgActiveTab};
 		--tc-bg-left: ${bgLeftSidebar};
@@ -63,6 +94,34 @@ function buildPaletteVars(palette: ZonePalette, isDark: boolean): string {
 		--tc-accent: ${accentColor};
 		--tc-active-tint: ${activeTint};
 		--tc-setting-card-bg: ${cardBg};
+	`;
+}
+
+function buildSemanticColorVars(semantic?: SemanticColorsSettings): string {
+	const d = DEFAULT_SEMANTIC_COLORS;
+	const blue = sanitizeCssColor(semantic?.blue, d.blue);
+	const pink = sanitizeCssColor(semantic?.pink, d.pink);
+	const green = sanitizeCssColor(semantic?.green, d.green);
+	const yellow = sanitizeCssColor(semantic?.yellow, d.yellow);
+	const orange = sanitizeCssColor(semantic?.orange, d.orange);
+	const red = sanitizeCssColor(semantic?.red, d.red);
+	const purple = sanitizeCssColor(semantic?.purple, d.purple);
+	return `
+		--blue: ${blue};
+		--pink: ${pink};
+		--green: ${green};
+		--yellow: ${yellow};
+		--orange: ${orange};
+		--red: ${red};
+		--purple: ${purple};
+		--color-blue: ${blue};
+		--color-pink: ${pink};
+		--color-green: ${green};
+		--color-cyan: ${green};
+		--color-yellow: ${yellow};
+		--color-orange: ${orange};
+		--color-red: ${red};
+		--color-purple: ${purple};
 	`;
 }
 
@@ -232,7 +291,7 @@ function buildTagCss(formats: FormatStylesSettings): string {
 }
 
 export function compileStyles(settings: ThingsCustomizerSettings): string {
-	const { darkPalette, lightPalette, typography, headings, formats } = settings;
+	const { darkPalette, lightPalette, typography, headings, formats, semanticColors } = settings;
 	const dt = DEFAULT_SETTINGS.typography;
 	const df = DEFAULT_SETTINGS.formats;
 
@@ -295,6 +354,7 @@ export function compileStyles(settings: ThingsCustomizerSettings): string {
 		--line-height-normal: ${lineHeight};
 		--p-spacing: ${paragraphSpacing}em;
 		--text-highlight-bg: ${highlightBg};
+		${buildSemanticColorVars(semanticColors)}
 		${fontFamilyVars}
 	}
 
@@ -304,6 +364,17 @@ export function compileStyles(settings: ThingsCustomizerSettings): string {
 
 	body.${BODY_CLASS}.theme-light {
 		${buildPaletteVars(lightPalette, false)}
+	}
+
+	/* 强制开关、CTA 按钮与强调交互使用自定义主题强调色 */
+	body.${BODY_CLASS} .checkbox-container.is-enabled,
+	body.${BODY_CLASS} button.mod-cta {
+		background-color: var(--interactive-accent);
+		color: var(--text-on-accent);
+	}
+
+	body.${BODY_CLASS} button.mod-cta:hover {
+		background-color: var(--interactive-accent-hover);
 	}
 
 	/* 主工作区背景 */

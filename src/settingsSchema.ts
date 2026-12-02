@@ -1,11 +1,12 @@
 import { clampNumber, normalizeFontFamily, sanitizeCssColor, sanitizeCssLength } from "./cssUtils";
-import { DEFAULT_HEADINGS, DEFAULT_SETTINGS, FONT_CN_ALIASES } from "./presets";
+import { DEFAULT_HEADINGS, DEFAULT_SEMANTIC_COLORS, DEFAULT_SETTINGS, FONT_CN_ALIASES } from "./presets";
 import {
 	CustomPreset,
 	FormatStylesSettings,
 	HeadingLevelStyle,
 	HeadingsSettings,
 	HighlightShape,
+	SemanticColorsSettings,
 	TagShape,
 	TextTransformMode,
 	ThingsCustomizerSettings,
@@ -127,6 +128,20 @@ export function mergeFormats(raw: Partial<FormatStylesSettings> | null | undefin
 	};
 }
 
+export function mergeSemanticColors(raw: Partial<SemanticColorsSettings> | null | undefined): SemanticColorsSettings {
+	const s = isPlainRecord(raw) ? (raw as Partial<SemanticColorsSettings>) : {};
+	const d = DEFAULT_SEMANTIC_COLORS;
+	return {
+		blue: sanitizeCssColor(s.blue, d.blue),
+		pink: sanitizeCssColor(s.pink, d.pink),
+		green: sanitizeCssColor(s.green, d.green),
+		yellow: sanitizeCssColor(s.yellow, d.yellow),
+		orange: sanitizeCssColor(s.orange, d.orange),
+		red: sanitizeCssColor(s.red, d.red),
+		purple: sanitizeCssColor(s.purple, d.purple),
+	};
+}
+
 export function mergeCustomPresets(rawPresets: unknown): CustomPreset[] {
 	if (!Array.isArray(rawPresets)) return [];
 	const result: CustomPreset[] = [];
@@ -147,6 +162,7 @@ export function mergeCustomPresets(rawPresets: unknown): CustomPreset[] {
 			typography: mergeTypography(item.typography as Partial<TypographySettings>),
 			headings: mergeHeadings(item.headings as Partial<HeadingsSettings>),
 			formats: mergeFormats(item.formats as Partial<FormatStylesSettings>),
+			semanticColors: mergeSemanticColors(item.semanticColors as Partial<SemanticColorsSettings>),
 		});
 	}
 
@@ -166,6 +182,7 @@ export function mergeWithDefaults(raw: Partial<ThingsCustomizerSettings> | null 
 		typography: mergeTypography(data.typography),
 		headings: mergeHeadings(data.headings),
 		formats: mergeFormats(data.formats),
+		semanticColors: mergeSemanticColors(data.semanticColors),
 		customPresets: mergeCustomPresets(data.customPresets),
 	};
 }

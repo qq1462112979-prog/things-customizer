@@ -2,13 +2,20 @@ import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { isValidCssLength } from "./cssUtils";
 import { detectLocalFonts, mergeFontOptions } from "./fontHelper";
 import type ThingsCustomizerPlugin from "./main";
-import { DEFAULT_HEADINGS, DEFAULT_SETTINGS, THEME_PRESETS } from "./presets";
-import { parseSettingsImport } from "./settingsSchema";
+import {
+	ACCENT_SWATCHES,
+	DEFAULT_HEADINGS,
+	DEFAULT_SEMANTIC_COLORS,
+	DEFAULT_SETTINGS,
+	THEME_PRESETS,
+} from "./presets";
+import { mergeSemanticColors, parseSettingsImport } from "./settingsSchema";
 import { applyStyles } from "./styleEngine";
 import {
 	CustomPreset,
 	HeadingsSettings,
 	HighlightShape,
+	SemanticColorsSettings,
 	TagShape,
 	TextTransformMode,
 	ThingsCustomizerSettings,
@@ -91,8 +98,75 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 			typography: { ...this.plugin.settings.typography },
 			headings: this.plugin.mergeHeadings(this.plugin.settings.headings),
 			formats: { ...this.plugin.settings.formats },
+			semanticColors: { ...this.plugin.settings.semanticColors },
 			customPresets: this.plugin.settings.customPresets,
 		};
+	}
+
+	private getAppearanceThemeConfig(): "obsidian" | "moonstone" | "system" {
+		const vaultAny = this.app.vault as unknown as {
+			getConfig?: (key: string) => unknown;
+		};
+		const val = vaultAny.getConfig?.("theme");
+		if (val === "moonstone" || val === "system" || val === "obsidian") {
+			return val;
+		}
+		return document.body.classList.contains("theme-dark") ? "obsidian" : "moonstone";
+	}
+
+	private isObsidianDarkActive(): boolean {
+		return document.body.classList.contains("theme-dark");
+	}
+
+	private async switchAppearanceScheme(mode: "obsidian" | "moonstone" | "system"): Promise<void> {
+		const appAny = this.app as unknown as {
+			changeTheme?: (theme: string) => void;
+			commands?: { executeCommandById?: (id: string) => boolean };
+		};
+		const cmdMap: Record<"obsidian" | "moonstone" | "system", string> = {
+			obsidian: "theme:use-dark",
+			moonstone: "theme:use-light",
+			system: "theme:use-system",
+		};
+
+		if (typeof appAny.changeTheme === "function") {
+			appAny.changeTheme(mode);
+		} else if (typeof appAny.commands?.executeCommandById === "function") {
+			appAny.commands.executeCommandById(cmdMap[mode]);
+		} else {
+			document.body.classList.toggle("theme-dark", mode === "obsidian");
+			document.body.classList.toggle("theme-light", mode === "moonstone");
+		}
+
+		if (mode === "obsidian") this.activePaletteMode = "dark";
+		if (mode === "moonstone") this.activePaletteMode = "light";
+		applyStyles(this.plugin.settings);
+		window.setTimeout(() => this.display(), 40);
+	}
+
+	private renderAccentSwatchesSetting(containerEl: HTMLElement, mode: PaletteMode): void {
+		const paletteKey = mode === "dark" ? "darkPalette" : "lightPalette";
+		const currentAccent = this.plugin.settings[paletteKey].accentColor.toLowerCase();
+		const setting = new Setting(containerEl)
+			.setName(`常用主题强调色板（${mode === "dark" ? "深色" : "浅色"}）`)
+			.setDesc("一键切换并保存，右侧同步下方取色器");
+
+		const wrap = setting.controlEl.createDiv({ cls: "tc-swatch-row" });
+		for (const swatch of ACCENT_SWATCHES) {
+			const color = mode === "dark" ? swatch.dark : swatch.light;
+			const btn = wrap.createEl("button", {
+				type: "button",
+				cls: `tc-swatch-btn ${currentAccent === color.toLowerCase() ? "is-active" : ""}`,
+				attr: { title: `${swatch.name} (${color})`, "aria-label": `${swatch.name} ${color}` },
+			});
+			btn.style.backgroundColor = color;
+			btn.addEventListener("click", async () => {
+				this.plugin.settings[paletteKey].accentColor = color;
+				await this.plugin.saveAndApply();
+				new Notice(`已应用主题色：${swatch.name}`);
+				this.display();
+			});
+		}
 	}
 
 	private bindColorSetting(
@@ -160,6 +234,43 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 				})
 			);
 
+		const currentScheme = this.getAppearanceThemeConfig();
+		const activeMode: PaletteMode = this.isObsidianDarkActive() ? "dark" : "light";
+		const activePaletteKey = activeMode === "dark" ? "darkPalette" : "lightPalette";
+
+		const schemeSetting = new Setting(mainBody)
+			.setName("外观基础配色模式")
+			.setDesc("同步切换 Obsidian 当前深色 / 浅色外观方案");
+		const schemeWrap = schemeSetting.controlEl.createDiv({ cls: "tc-scheme-group" });
+		const schemes: Array<{ id: "obsidian" | "moonstone" | "system"; label: string }> = [
+			{ id: "obsidian", label: "深色" },
+			{ id: "moonstone", label: "浅色" },
+			{ id: "system", label: "跟随系统" },
+		];
+		for (const item of schemes) {
+			const btn = schemeWrap.createEl("button", {
+				type: "button",
+				text: item.label,
+				cls: `tc-subtab-btn ${currentScheme === item.id ? "is-active" : ""}`,
+			});
+			btn.addEventListener("click", async () => {
+				await this.switchAppearanceScheme(item.id);
+			});
+		}
+
+		this.renderAccentSwatchesSetting(mainBody, activeMode);
+		this.bindColorSetting(
+			mainBody,
+			`主题强调色（当前：${activeMode === "dark" ? "深色" : "浅色"}模式）`,
+			"接管链接、按钮、开关与高亮选中边框（拖动预览，点保存生效）",
+			this.plugin.settings[activePaletteKey].accentColor,
+			"#22D3EE",
+			false,
+			(s, val) => {
+				s[activePaletteKey].accentColor = val;
+			}
+		);
+
 		const presetBody = this.createSectionCard(containerEl, "预设模板");
 
 		let newPresetName = "";
@@ -186,6 +297,7 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 							typography: { ...this.plugin.settings.typography },
 							headings: this.plugin.mergeHeadings(this.plugin.settings.headings),
 							formats: { ...this.plugin.settings.formats },
+							semanticColors: { ...this.plugin.settings.semanticColors },
 						};
 						this.plugin.settings.customPresets.push(newPreset);
 						this.plugin.settings.activePresetId = id;
@@ -214,6 +326,7 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 							...this.plugin.settings.formats,
 							...sysPreset.formats,
 						};
+						this.plugin.settings.semanticColors = mergeSemanticColors(sysPreset.semanticColors);
 						await this.plugin.saveAndApply();
 						new Notice(`已应用系统预设：${sysPreset.name}`);
 						this.display();
@@ -234,6 +347,7 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 						this.plugin.settings.typography = { ...DEFAULT_SETTINGS.typography, ...preset.typography };
 						this.plugin.settings.headings = this.plugin.mergeHeadings(preset.headings);
 						this.plugin.settings.formats = { ...DEFAULT_SETTINGS.formats, ...preset.formats };
+						this.plugin.settings.semanticColors = mergeSemanticColors(preset.semanticColors);
 						await this.plugin.saveAndApply();
 						new Notice(`已应用模板：${preset.name}`);
 						this.display();
@@ -247,6 +361,7 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 						preset.typography = { ...this.plugin.settings.typography };
 						preset.headings = this.plugin.mergeHeadings(this.plugin.settings.headings);
 						preset.formats = { ...this.plugin.settings.formats };
+						preset.semanticColors = { ...this.plugin.settings.semanticColors };
 						this.plugin.settings.activePresetId = preset.id;
 						await this.plugin.saveAndApply();
 						new Notice(`已更新模板：${preset.name}`);
@@ -616,6 +731,23 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 		const paletteKey = isDark ? "darkPalette" : "lightPalette";
 		const palette = this.plugin.settings[paletteKey];
 
+		const accentBody = this.createSectionCard(
+			containerEl,
+			isDark ? "深色模式 — 主题强调色" : "浅色模式 — 主题强调色"
+		);
+		this.renderAccentSwatchesSetting(accentBody, this.activePaletteMode);
+		this.bindColorSetting(
+			accentBody,
+			"主题强调色（Accent Color）",
+			"全面接管链接、按钮、开关、选区背景与当前文件高亮",
+			palette.accentColor,
+			isDark ? "#22D3EE" : "#0284C7",
+			false,
+			(s, val) => {
+				s[paletteKey].accentColor = val;
+			}
+		);
+
 		const bgBody = this.createSectionCard(containerEl, isDark ? "深色模式 — 区块背景" : "浅色模式 — 区块背景");
 
 		const bgFields: Array<{ key: keyof ZonePalette; name: string }> = [
@@ -640,7 +772,6 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 			{ key: "borderColor", name: "区块分割线颜色" },
 			{ key: "textNormal", name: "正文主文字颜色" },
 			{ key: "textMuted", name: "次要文字颜色" },
-			{ key: "accentColor", name: "主题强调色" },
 		];
 
 		for (const field of textFields) {
@@ -648,6 +779,43 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 				s[paletteKey][field.key] = val;
 			});
 		}
+
+		const semanticBody = this.createSectionCard(containerEl, "Things 七色语义调色板（全局）");
+		const semantic = this.plugin.settings.semanticColors;
+		const semanticFields: Array<{ key: keyof SemanticColorsSettings; name: string; desc: string }> = [
+			{ key: "blue", name: "蓝色（--blue / --color-blue）", desc: "链接、信息提示与默认主题蓝" },
+			{ key: "pink", name: "粉色（--pink / --color-pink）", desc: "Things 强调粉与部分特殊装饰" },
+			{ key: "green", name: "青绿（--green / --color-cyan）", desc: "引用块、成功状态与青绿点缀" },
+			{ key: "yellow", name: "琥珀黄（--yellow / --color-yellow）", desc: "警告提示与中等高亮" },
+			{ key: "orange", name: "橙色（--orange / --color-orange）", desc: "辅助标签与提醒高亮" },
+			{ key: "red", name: "红色（--red / --color-red）", desc: "危险提示、报错与删除标识" },
+			{ key: "purple", name: "紫色（--purple / --color-purple）", desc: "特殊标签与语法着色" },
+		];
+
+		for (const field of semanticFields) {
+			this.bindColorSetting(
+				semanticBody,
+				field.name,
+				field.desc,
+				semantic[field.key],
+				DEFAULT_SEMANTIC_COLORS[field.key],
+				false,
+				(s, val) => {
+					s.semanticColors[field.key] = val;
+				}
+			);
+		}
+
+		new Setting(semanticBody)
+			.setName("重置七色语义调色板")
+			.addButton((btn) =>
+				btn.setButtonText("恢复默认七色").onClick(async () => {
+					this.plugin.settings.semanticColors = { ...DEFAULT_SEMANTIC_COLORS };
+					await this.plugin.saveAndApply();
+					new Notice("已恢复默认七色语义调色板");
+					this.display();
+				})
+			);
 	}
 
 	private renderFormatsTab(containerEl: HTMLElement): void {

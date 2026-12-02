@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
 	clampNumber,
+	colorToHsl,
 	colorWithAlpha,
+	getContrastTextColor,
 	hexToRgbaString,
 	isValidCssColor,
 	isValidCssLength,
@@ -11,10 +13,11 @@ import {
 	sanitizeCssColor,
 	sanitizeCssLength,
 	sanitizeFontList,
+	shiftColorLightness,
 } from "../src/cssUtils";
 import { formatFontDisplay, mergeFontOptions } from "../src/fontHelper";
-import { DEFAULT_SETTINGS, FONT_CN_ALIASES, THEME_PRESETS } from "../src/presets";
-import { mergeHeadings, mergeWithDefaults, parseSettingsImport } from "../src/settingsSchema";
+import { DEFAULT_SEMANTIC_COLORS, DEFAULT_SETTINGS, FONT_CN_ALIASES, THEME_PRESETS } from "../src/presets";
+import { mergeHeadings, mergeSemanticColors, mergeWithDefaults, parseSettingsImport } from "../src/settingsSchema";
 import { applyStyles, compileStyles, removeStyles } from "../src/styleEngine";
 
 test("CSS 颜色校验与 8 位 Hex / RGBA 解析", () => {
@@ -41,6 +44,13 @@ test("CSS 颜色校验与 8 位 Hex / RGBA 解析", () => {
 	assert.equal(hexToRgbaString("#38BDF8", 0.25), "rgba(56, 189, 248, 0.25)");
 	assert.equal(colorWithAlpha("#2E80F2", 0.14, "#000000"), "rgba(46, 128, 242, 0.14)");
 	assert.equal(sanitizeCssColor("javascript:alert(1)", "#22D3EE"), "#22D3EE");
+
+	const hsl = colorToHsl("#22D3EE");
+	assert.ok(hsl.h >= 185 && hsl.h <= 192);
+	assert.ok(hsl.s > 80);
+	assert.ok(shiftColorLightness("#22D3EE", 8, "#22D3EE").startsWith("hsl("));
+	assert.equal(getContrastTextColor("#22D3EE"), "#041018");
+	assert.equal(getContrastTextColor("#081730"), "#ffffff");
 });
 
 test("CSS 长度校验与数值边界保护", () => {
@@ -215,6 +225,31 @@ test("样式编译覆盖全部高亮形状、Tag 形状、加粗斜体特效与�
 	assert.ok(headingsCss.includes("font-variant-caps: small-caps;"));
 	assert.ok(headingsCss.includes("text-transform: capitalize;"));
 	assert.ok(headingsCss.includes('--h2-font: "Inter", var(--font-text);'));
+});
+
+test("全量主题强调色变量与 Things 七色语义调色板编译与向后兼容", () => {
+	const mergedOld = mergeWithDefaults({ activePresetId: "cyan-navy" });
+	assert.deepEqual(mergedOld.semanticColors, DEFAULT_SEMANTIC_COLORS);
+
+	const semantic = mergeSemanticColors({ blue: "#1D4ED8", red: "invalid;;" });
+	assert.equal(semantic.blue, "#1D4ED8");
+	assert.equal(semantic.red, DEFAULT_SEMANTIC_COLORS.red);
+
+	const css = compileStyles(
+		mergeWithDefaults({
+			darkPalette: { ...DEFAULT_SETTINGS.darkPalette, accentColor: "#2E80F2" },
+			semanticColors: { ...DEFAULT_SEMANTIC_COLORS, pink: "#EC4899" },
+		})
+	);
+	assert.ok(css.includes("--accent-h:"));
+	assert.ok(css.includes("--color-accent: #2E80F2;"));
+	assert.ok(css.includes("--color-accent-1:"));
+	assert.ok(css.includes("--color-accent-2:"));
+	assert.ok(css.includes("--interactive-accent-hover:"));
+	assert.ok(css.includes("--text-on-accent: #ffffff;"));
+	assert.ok(css.includes("--link-color: #2E80F2;"));
+	assert.ok(css.includes("--pink: #EC4899;"));
+	assert.ok(css.includes("--color-pink: #EC4899;"));
 });
 
 test("DOM 样式注入与彻底清理生命周期", () => {

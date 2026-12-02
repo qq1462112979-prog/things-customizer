@@ -1,4 +1,40 @@
-import { HeadingsSettings, ThemePreset, ThingsCustomizerSettings } from "./types";
+import { HeadingsSettings, SemanticColorsSettings, ThemePreset, ThingsCustomizerSettings } from "./types";
+
+export interface AccentSwatch {
+	name: string;
+	dark: string;
+	light: string;
+}
+
+export const ACCENT_SWATCHES: AccentSwatch[] = [
+	{ name: "亮青", dark: "#22D3EE", light: "#0284C7" },
+	{ name: "极夜青", dark: "#00E5FF", light: "#0369A1" },
+	{ name: "Things 蓝", dark: "#2E80F2", light: "#2E80F2" },
+	{ name: "翡翠绿", dark: "#34D399", light: "#059669" },
+	{ name: "琥珀金", dark: "#FBBF24", light: "#D97706" },
+	{ name: "珊瑚粉", dark: "#F472B6", light: "#DB2777" },
+	{ name: "紫罗兰", dark: "#A78BFA", light: "#7C3AED" },
+];
+
+export const DEFAULT_SEMANTIC_COLORS: SemanticColorsSettings = {
+	blue: "#38BDF8",
+	pink: "#F472B6",
+	green: "#2DD4BF",
+	yellow: "#E5B567",
+	orange: "#FB923C",
+	red: "#F87171",
+	purple: "#A78BFA",
+};
+
+export const THINGS_CLASSIC_SEMANTIC_COLORS: SemanticColorsSettings = {
+	blue: "#2E80F2",
+	pink: "#FF82B2",
+	green: "#3EB4BF",
+	yellow: "#E5B567",
+	orange: "#E87D3E",
+	red: "#E83E3E",
+	purple: "#9E86C8",
+};
 
 export const CURATED_TEXT_FONTS: string[] = [
 	"Microsoft YaHei",
@@ -103,6 +139,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			accentColor: "#0284C7",
 		},
 		headings: DEFAULT_HEADINGS,
+		semanticColors: DEFAULT_SEMANTIC_COLORS,
 		formats: {
 			boldColor: "#38BDF8",
 			boldPillBg: "rgba(56, 189, 248, 0.14)",
@@ -153,6 +190,11 @@ export const THEME_PRESETS: ThemePreset[] = [
 			...DEFAULT_HEADINGS,
 			h2: { ...DEFAULT_HEADINGS.h2, color: "#00E5FF" },
 			h3: { ...DEFAULT_HEADINGS.h3, color: "#5EEAD4" },
+		},
+		semanticColors: {
+			...DEFAULT_SEMANTIC_COLORS,
+			blue: "#00E5FF",
+			green: "#5EEAD4",
 		},
 		formats: {
 			boldColor: "#00E5FF",
@@ -210,6 +252,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			h5: { fontFamily: "", size: "1em", weight: 500, color: "#E83E3E", underline: false, smallCaps: false, transform: "none" },
 			h6: { fontFamily: "", size: "0.9em", weight: 400, color: "", underline: false, smallCaps: false, transform: "none" },
 		},
+		semanticColors: THINGS_CLASSIC_SEMANTIC_COLORS,
 		formats: {
 			boldColor: "#FF82B2",
 			boldPillBg: "rgba(255, 130, 178, 0.14)",
@@ -281,5 +324,6 @@ export const DEFAULT_SETTINGS: ThingsCustomizerSettings = {
 		blockquoteBorderColor: "#22D3EE",
 		blockquoteBg: "rgba(15, 30, 51, 0.55)",
 	},
+	semanticColors: { ...DEFAULT_SEMANTIC_COLORS },
 	customPresets: [],
 };

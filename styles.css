@@ -289,3 +289,39 @@
 	display: none !important;
 }
 
+.tc-settings-container .tc-scheme-group {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.tc-settings-container .tc-swatch-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.tc-settings-container .tc-swatch-btn {
+	width: 22px;
+	height: 22px;
+	min-width: 22px;
+	padding: 0;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	cursor: pointer;
+	box-shadow: 0 0 0 1px var(--background-modifier-border);
+	transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.tc-settings-container .tc-swatch-btn:hover {
+	transform: scale(1.1);
+}
+
+.tc-settings-container .tc-swatch-btn.is-active {
+	border-color: var(--text-normal);
+	box-shadow: 0 0 0 2px var(--interactive-accent);
+}
+
+

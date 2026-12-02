@@ -4,6 +4,12 @@ export interface ParsedColor {
 	isRgba: boolean;
 }
 
+export interface HslColor {
+	h: number;
+	s: number;
+	l: number;
+}
+
 const UNSAFE_CSS_PATTERN = /[;{}<>]|url\s*\(|expression\s*\(|@import/i;
 const HEX3_RE = /^#([0-9a-fA-F]{3})$/;
 const HEX6_RE = /^#([0-9a-fA-F]{6})$/;
@@ -88,6 +94,70 @@ export function colorWithAlpha(rawColor: string, alpha: number, fallback: string
 	}
 	const parsed = parseColorValue(rawColor);
 	return hexToRgbaString(parsed.hex, alpha);
+}
+
+function rgbToHslChannels(r255: number, g255: number, b255: number): HslColor {
+	const r = r255 / 255;
+	const g = g255 / 255;
+	const b = b255 / 255;
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	const l = (max + min) / 2;
+
+	if (max === min) {
+		return { h: 0, s: 0, l: Math.round(l * 100) };
+	}
+
+	const d = max - min;
+	const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+	let h = 0;
+	if (max === r) {
+		h = (g - b) / d + (g < b ? 6 : 0);
+	} else if (max === g) {
+		h = (b - r) / d + 2;
+	} else {
+		h = (r - g) / d + 4;
+	}
+	h /= 6;
+	return {
+		h: Math.round(h * 360),
+		s: Math.round(s * 100),
+		l: Math.round(l * 100),
+	};
+}
+
+export function colorToHsl(rawColor: string, fallback: HslColor = { h: 188, s: 86, l: 53 }): HslColor {
+	if (!isValidCssColor(rawColor, false) || rawColor.trim().toLowerCase() === "transparent") {
+		return fallback;
+	}
+	const { hex } = parseColorValue(rawColor);
+	const clean = hex.replace("#", "");
+	const r = parseInt(clean.slice(0, 2), 16);
+	const g = parseInt(clean.slice(2, 4), 16);
+	const b = parseInt(clean.slice(4, 6), 16);
+	return rgbToHslChannels(r, g, b);
+}
+
+export function shiftColorLightness(rawColor: string, deltaL: number, fallback: string): string {
+	if (!isValidCssColor(rawColor, false) || rawColor.trim().toLowerCase() === "transparent") {
+		return fallback;
+	}
+	const hsl = colorToHsl(rawColor);
+	const nextL = Math.max(5, Math.min(95, hsl.l + deltaL));
+	return `hsl(${hsl.h}, ${hsl.s}%, ${nextL}%)`;
+}
+
+export function getContrastTextColor(rawColor: string): string {
+	if (!isValidCssColor(rawColor, false) || rawColor.trim().toLowerCase() === "transparent") {
+		return "#ffffff";
+	}
+	const { hex } = parseColorValue(rawColor);
+	const clean = hex.replace("#", "");
+	const r = parseInt(clean.slice(0, 2), 16);
+	const g = parseInt(clean.slice(2, 4), 16);
+	const b = parseInt(clean.slice(4, 6), 16);
+	const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+	return luminance > 0.62 ? "#041018" : "#ffffff";
 }
 
 export function isValidCssLength(raw: string): boolean {

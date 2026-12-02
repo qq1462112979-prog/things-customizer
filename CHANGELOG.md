@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-12-03
+
+### Features
+- **全量主题强调色接管**：补全 `--accent-h/s/l/d`、`--color-accent`、`--color-accent-1`、`--color-accent-2`、`--color-accent-hsl`、`--interactive-accent-hsl`、`--interactive-accent-hover`、`--text-on-accent`、`--text-selection`、`--link-color*` 与 `--base-h/s/d/l`，彻底覆盖 Obsidian 外观设置与 Things 默认主题色，动态计算高对比按钮文字色。
+- **总控页显眼主题色与深浅切换**：在「总控与模板 → 全局控制」新增「外观基础配色模式（深色 / 浅色 / 跟随系统）」切换按钮、7 组一键切换主题色圆点色板及「当前模式主题强调色」取色器；并将「主题强调色」在「区块与配色」前置展示。
+- **Things 七色语义调色板**：支持独立自定义并保存 `--blue` / `--pink` / `--green` / `--yellow` / `--orange` / `--red` / `--purple`（同步写入 `--color-*` 变量），纳入自定义预设快照与系统预设切换。
+
 ## 1.0.0 - 2026-12-03
 
 ### Features

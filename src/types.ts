@@ -12,6 +12,16 @@ export interface ZonePalette {
 	accentColor: string;
 }
 
+export interface SemanticColorsSettings {
+	blue: string;
+	pink: string;
+	green: string;
+	yellow: string;
+	orange: string;
+	red: string;
+	purple: string;
+}
+
 export interface TypographySettings {
 	textFontFamily: string;
 	uiFontFamily: string;
@@ -86,6 +96,7 @@ export interface CustomPreset {
 	typography: TypographySettings;
 	headings: HeadingsSettings;
 	formats: FormatStylesSettings;
+	semanticColors?: SemanticColorsSettings;
 }
 
 export interface ThingsCustomizerSettings {
@@ -96,6 +107,7 @@ export interface ThingsCustomizerSettings {
 	typography: TypographySettings;
 	headings: HeadingsSettings;
 	formats: FormatStylesSettings;
+	semanticColors: SemanticColorsSettings;
 	customPresets: CustomPreset[];
 }
 
@@ -107,4 +119,5 @@ export interface ThemePreset {
 	lightPalette: ZonePalette;
 	headings?: Partial<HeadingsSettings>;
 	formats: Partial<FormatStylesSettings>;
+	semanticColors?: Partial<SemanticColorsSettings>;
 }

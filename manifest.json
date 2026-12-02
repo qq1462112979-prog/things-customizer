@@ -1,7 +1,7 @@
 {
   "id": "things-customizer",
   "name": "Things Customizer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.0.0",
   "description": "面向 Things 主题的深度视觉定制插件：支持青黑高对比预设、工作区/侧栏/底栏独立配色与字号、系统字体选择及加粗/斜体特效。",
   "author": "CustomTools",
