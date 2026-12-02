@@ -1,0 +1,291 @@
+.tc-settings-container .tc-page-header {
+	margin-bottom: 10px;
+}
+
+.tc-settings-container .tc-page-header h2 {
+	margin: 0;
+}
+
+.tc-settings-container .tc-banner {
+	padding: 8px 12px;
+	border-radius: 6px;
+	margin-bottom: 14px;
+	font-size: 13px;
+	border: 1px solid var(--background-modifier-border);
+}
+
+.tc-settings-container .tc-banner.is-ok {
+	background-color: rgba(34, 211, 238, 0.10);
+	background-color: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+	border-color: rgba(34, 211, 238, 0.35);
+	border-color: color-mix(in srgb, var(--interactive-accent) 35%, transparent);
+}
+
+.tc-settings-container .tc-banner.is-warn {
+	background-color: rgba(245, 158, 11, 0.12);
+	border-color: rgba(245, 158, 11, 0.4);
+}
+
+.tc-settings-container .tc-tabs-nav {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 16px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	padding-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.tc-settings-container .tc-tab-btn {
+	cursor: pointer;
+	padding: 6px 14px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-muted);
+}
+
+.tc-settings-container .tc-tab-btn.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent, #ffffff);
+	border-color: var(--interactive-accent);
+	font-weight: 600;
+}
+
+.tc-settings-container .tc-subtabs-nav {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 14px;
+	flex-wrap: wrap;
+}
+
+.tc-settings-container .tc-subtab-btn {
+	cursor: pointer;
+	padding: 5px 12px;
+	border-radius: 5px;
+	font-size: 12px;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	color: var(--text-muted);
+}
+
+.tc-settings-container .tc-subtab-btn.is-active {
+	border-color: var(--interactive-accent);
+	color: var(--interactive-accent);
+	background: rgba(34, 211, 238, 0.10);
+	background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+	font-weight: 600;
+}
+
+.tc-settings-container .tc-section-card {
+	border: 1px solid var(--tc-border, var(--background-modifier-border));
+	border-radius: 8px;
+	background: var(--tc-setting-card-bg, var(--background-secondary));
+	margin-bottom: 16px;
+	overflow: visible;
+}
+
+.tc-settings-container .tc-section-header {
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--tc-border, var(--background-modifier-border));
+	background: rgba(255, 255, 255, 0.02);
+	border-top-left-radius: 8px;
+	border-top-right-radius: 8px;
+}
+
+.tc-settings-container .tc-section-title {
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.tc-settings-container .tc-section-desc {
+	margin-top: 2px;
+	color: var(--text-muted);
+}
+
+.tc-settings-container .tc-section-body {
+	padding: 0;
+}
+
+.tc-settings-container .tc-section-body .setting-item {
+	background-color: transparent !important;
+	border: none !important;
+	border-top: 1px solid var(--tc-border, var(--background-modifier-border)) !important;
+	border-radius: 0 !important;
+	margin: 0 !important;
+	padding: 12px 16px !important;
+	align-items: center !important;
+}
+
+.tc-settings-container .tc-section-body .setting-item:first-child {
+	border-top: none !important;
+}
+
+.tc-settings-container .tc-section-body .setting-item-description:empty {
+	display: none;
+}
+
+.tc-settings-container .tc-slider-value {
+	min-width: 38px;
+	text-align: right;
+	font-size: 12px;
+	color: var(--text-muted);
+	margin-right: 6px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 单框融合下拉列表的字体组合框 */
+.tc-settings-container .tc-combobox {
+	position: relative;
+	width: 260px;
+	text-align: left;
+}
+
+.tc-settings-container .tc-combobox-input-group {
+	display: flex;
+	align-items: stretch;
+	width: 100%;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 5px;
+	background: var(--background-primary);
+	overflow: hidden;
+}
+
+.tc-settings-container .tc-combobox-input-group:focus-within {
+	border-color: var(--interactive-accent);
+}
+
+.tc-settings-container .tc-combobox-input {
+	flex: 1;
+	min-width: 0;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	padding: 5px 8px;
+	font-size: 12px;
+}
+
+.tc-settings-container .tc-combobox-toggle {
+	width: 28px;
+	min-width: 28px;
+	padding: 0;
+	border: none;
+	border-left: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	cursor: pointer;
+	font-size: 12px;
+}
+
+.tc-settings-container .tc-combobox-toggle:hover {
+	color: var(--text-normal);
+}
+
+.tc-settings-container .tc-combobox-menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	max-height: 220px;
+	overflow-y: auto;
+	background: var(--background-primary);
+	border: 1px solid var(--interactive-accent);
+	border-radius: 6px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+	z-index: 999;
+	padding: 4px;
+	text-align: left;
+}
+
+.tc-settings-container .tc-combobox-menu.is-hidden {
+	display: none;
+}
+
+.tc-settings-container .tc-combobox-item {
+	padding: 6px 10px;
+	border-radius: 4px;
+	font-size: 12px;
+	cursor: pointer;
+	color: var(--text-normal);
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tc-settings-container .tc-combobox-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.tc-settings-container .tc-combobox-item.is-selected {
+	background: rgba(34, 211, 238, 0.16);
+	background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+	color: var(--interactive-accent);
+	font-weight: 600;
+}
+
+.tc-settings-container .tc-combobox-empty {
+	padding: 8px;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+/* 取色器预览/保存/取消状态控件 */
+.tc-settings-container .tc-color-text-input {
+	width: 150px;
+	font-size: 12px;
+	font-family: var(--font-monospace);
+}
+
+.tc-settings-container .tc-color-text-input.is-dirty {
+	border-color: var(--interactive-accent);
+}
+
+.tc-settings-container .tc-color-text-input.is-invalid,
+.tc-settings-container .tc-heading-size-input.is-invalid {
+	border-color: #ef4444;
+}
+
+.tc-settings-container .tc-color-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.tc-settings-container .tc-color-btn {
+	cursor: pointer;
+	padding: 3px 8px;
+	font-size: 12px;
+	border-radius: 4px;
+	border: 1px solid var(--background-modifier-border);
+}
+
+.tc-settings-container .tc-settings-container .tc-color-btn.is-save {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent, #ffffff);
+	border-color: var(--interactive-accent);
+	font-weight: 600;
+}
+
+.tc-settings-container .tc-color-btn.is-save:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.tc-settings-container .tc-color-btn.is-cancel {
+	background: var(--background-secondary);
+	color: var(--text-muted);
+}
+
+.tc-settings-container .tc-color-saved-badge {
+	font-size: 11px;
+	color: var(--interactive-accent);
+	padding: 0 4px;
+}
+
+.tc-settings-container .is-hidden {
+	display: none !important;
+}
+

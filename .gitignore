@@ -1,0 +1,6 @@
+node_modules/
+main.js
+*.log
+.DS_Store
+.deploy.local.json
+tests/.compiled-tests.mjs
