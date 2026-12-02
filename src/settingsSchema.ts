@@ -1,6 +1,7 @@
 import { clampNumber, normalizeFontFamily, sanitizeCssColor, sanitizeCssLength } from "./cssUtils";
 import { DEFAULT_HEADINGS, DEFAULT_SEMANTIC_COLORS, DEFAULT_SETTINGS, FONT_CN_ALIASES } from "./presets";
 import {
+	CheckboxShape,
 	CustomPreset,
 	FormatStylesSettings,
 	HeadingLevelStyle,
@@ -16,6 +17,7 @@ import {
 
 const HIGHLIGHT_SHAPES: readonly HighlightShape[] = ["classic", "pill", "underline", "glow-box"];
 const TAG_SHAPES: readonly TagShape[] = ["pill", "rounded", "square", "outline"];
+const CHECKBOX_SHAPES: readonly CheckboxShape[] = ["circle", "rounded", "square"];
 const TRANSFORM_MODES: readonly TextTransformMode[] = ["none", "uppercase", "capitalize"];
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -125,6 +127,36 @@ export function mergeFormats(raw: Partial<FormatStylesSettings> | null | undefin
 		inlineCodeBg: sanitizeCssColor(f.inlineCodeBg, d.inlineCodeBg),
 		blockquoteBorderColor: sanitizeCssColor(f.blockquoteBorderColor, d.blockquoteBorderColor),
 		blockquoteBg: sanitizeCssColor(f.blockquoteBg, d.blockquoteBg),
+
+		todoCheckboxShape: pickEnum(f.todoCheckboxShape, CHECKBOX_SHAPES, d.todoCheckboxShape),
+		todoCheckboxSize: clampNumber(f.todoCheckboxSize, 12, 24, d.todoCheckboxSize),
+		todoUncheckedBorderColor:
+			typeof f.todoUncheckedBorderColor === "string"
+				? sanitizeCssColor(f.todoUncheckedBorderColor, d.todoUncheckedBorderColor, true)
+				: d.todoUncheckedBorderColor,
+		todoUncheckedBg:
+			typeof f.todoUncheckedBg === "string"
+				? sanitizeCssColor(f.todoUncheckedBg, d.todoUncheckedBg, true)
+				: d.todoUncheckedBg,
+		todoUncheckedTextColor:
+			typeof f.todoUncheckedTextColor === "string"
+				? sanitizeCssColor(f.todoUncheckedTextColor, d.todoUncheckedTextColor, true)
+				: d.todoUncheckedTextColor,
+		todoCheckedBg:
+			typeof f.todoCheckedBg === "string"
+				? sanitizeCssColor(f.todoCheckedBg, d.todoCheckedBg, true)
+				: d.todoCheckedBg,
+		todoCheckmarkColor:
+			typeof f.todoCheckmarkColor === "string"
+				? sanitizeCssColor(f.todoCheckmarkColor, d.todoCheckmarkColor, true)
+				: d.todoCheckmarkColor,
+		todoCompletedTextColor:
+			typeof f.todoCompletedTextColor === "string"
+				? sanitizeCssColor(f.todoCompletedTextColor, d.todoCompletedTextColor, true)
+				: d.todoCompletedTextColor,
+		todoCompletedOpacity: clampNumber(f.todoCompletedOpacity, 0.2, 1.0, d.todoCompletedOpacity),
+		todoStrikethrough:
+			typeof f.todoStrikethrough === "boolean" ? f.todoStrikethrough : d.todoStrikethrough,
 	};
 }
 

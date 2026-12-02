@@ -10,6 +10,7 @@ import {
 } from "./cssUtils";
 import { DEFAULT_HEADINGS, DEFAULT_SEMANTIC_COLORS, DEFAULT_SETTINGS, FONT_CN_ALIASES } from "./presets";
 import {
+	CheckboxShape,
 	FormatStylesSettings,
 	HeadingLevelStyle,
 	HeadingsSettings,
@@ -290,6 +291,78 @@ function buildTagCss(formats: FormatStylesSettings): string {
 	}`;
 }
 
+function buildTodoCss(formats: FormatStylesSettings): string {
+	const d = DEFAULT_SETTINGS.formats;
+	const radiusMap: Record<CheckboxShape, string> = {
+		circle: "50%",
+		rounded: "30%",
+		square: "2px",
+	};
+	const radius = radiusMap[formats.todoCheckboxShape] ?? radiusMap.rounded;
+	const checkboxSize = clampNumber(formats.todoCheckboxSize, 12, 24, d.todoCheckboxSize);
+	const uncheckedBorder = sanitizeCssColor(formats.todoUncheckedBorderColor, "", true) || "var(--text-muted)";
+	const uncheckedBg = sanitizeCssColor(formats.todoUncheckedBg, "", true) || "transparent";
+	const uncheckedText = sanitizeCssColor(formats.todoUncheckedTextColor, "", true);
+	const checkedBg = sanitizeCssColor(formats.todoCheckedBg, "", true) || "var(--tc-accent)";
+	const checkmarkColor = sanitizeCssColor(formats.todoCheckmarkColor, "", true) || "var(--text-on-accent)";
+	const completedText = sanitizeCssColor(formats.todoCompletedTextColor, "", true) || "var(--text-muted)";
+	const completedOpacity = clampNumber(formats.todoCompletedOpacity, 0.2, 1.0, d.todoCompletedOpacity);
+	const strikethroughCss = formats.todoStrikethrough ? "line-through" : "none";
+
+	const uncheckedTextRule = uncheckedText
+		? `
+	body.${BODY_CLASS} .markdown-preview-view ul > li.task-list-item:not(.is-checked),
+	body.${BODY_CLASS} .markdown-rendered ul > li.task-list-item:not(.is-checked),
+	body.${BODY_CLASS} .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task=" "] {
+		color: ${uncheckedText};
+	}`
+		: "";
+
+	return `
+	body.${BODY_CLASS} {
+		--checkbox-radius: ${radius};
+		--checkbox-size: ${checkboxSize}px;
+		--checkbox-border-color: ${uncheckedBorder};
+		--checkbox-border-color-hover: ${checkedBg};
+		--checkbox-color: ${checkedBg};
+		--checkbox-color-hover: ${checkedBg};
+		--checkbox-marker-color: ${checkmarkColor};
+	}
+
+	body.${BODY_CLASS} input[type="checkbox"].task-list-item-checkbox:not(:checked) {
+		border-color: ${uncheckedBorder};
+		background-color: ${uncheckedBg};
+	}
+
+	body.${BODY_CLASS} input[type="checkbox"].task-list-item-checkbox:checked:not([data-task]),
+	body.${BODY_CLASS} input[type="checkbox"].task-list-item-checkbox[data-task="x"]:checked,
+	body.${BODY_CLASS} input[type="checkbox"].task-list-item-checkbox[data-task="X"]:checked {
+		background-color: ${checkedBg};
+		border-color: ${checkedBg};
+	}
+	${uncheckedTextRule}
+
+	body.${BODY_CLASS} .markdown-preview-view ul > li.task-list-item.is-checked[data-task="x"],
+	body.${BODY_CLASS} .markdown-preview-view ul > li.task-list-item.is-checked[data-task="X"],
+	body.${BODY_CLASS} .markdown-preview-view ul > li.task-list-item.is-checked:not([data-task]),
+	body.${BODY_CLASS} .markdown-rendered ul > li.task-list-item.is-checked[data-task="x"],
+	body.${BODY_CLASS} .markdown-rendered ul > li.task-list-item.is-checked[data-task="X"],
+	body.${BODY_CLASS} .markdown-rendered ul > li.task-list-item.is-checked:not([data-task]),
+	body.${BODY_CLASS} .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="x"],
+	body.${BODY_CLASS} .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="X"] {
+		color: ${completedText};
+		opacity: ${completedOpacity};
+		text-decoration: ${strikethroughCss};
+	}
+
+	body.${BODY_CLASS} .markdown-preview-view ul > li.task-list-item.is-checked[data-task="x"] > p,
+	body.${BODY_CLASS} .markdown-preview-view ul > li.task-list-item.is-checked[data-task="X"] > p,
+	body.${BODY_CLASS} .markdown-rendered ul > li.task-list-item.is-checked[data-task="x"] > p,
+	body.${BODY_CLASS} .markdown-rendered ul > li.task-list-item.is-checked[data-task="X"] > p {
+		text-decoration: ${strikethroughCss};
+	}`;
+}
+
 export function compileStyles(settings: ThingsCustomizerSettings): string {
 	const { darkPalette, lightPalette, typography, headings, formats, semanticColors } = settings;
 	const dt = DEFAULT_SETTINGS.typography;
@@ -563,6 +636,9 @@ export function compileStyles(settings: ThingsCustomizerSettings): string {
 		border-left: 3px solid ${blockquoteBorderColor};
 		background-color: ${blockquoteBg};
 	}
+
+	/* 待办清单（Todo / Checkbox） */
+	${buildTodoCss(formats)}
 	`;
 }
 

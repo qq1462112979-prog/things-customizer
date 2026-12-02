@@ -36,6 +36,7 @@ export interface TypographySettings {
 
 export type HighlightShape = "classic" | "pill" | "underline" | "glow-box";
 export type TagShape = "pill" | "rounded" | "square" | "outline";
+export type CheckboxShape = "circle" | "rounded" | "square";
 export type TextTransformMode = "none" | "uppercase" | "capitalize";
 
 export interface HeadingLevelStyle {
@@ -85,6 +86,17 @@ export interface FormatStylesSettings {
 	inlineCodeBg: string;
 	blockquoteBorderColor: string;
 	blockquoteBg: string;
+
+	todoCheckboxShape: CheckboxShape;
+	todoCheckboxSize: number;
+	todoUncheckedBorderColor: string;
+	todoUncheckedBg: string;
+	todoUncheckedTextColor: string;
+	todoCheckedBg: string;
+	todoCheckmarkColor: string;
+	todoCompletedTextColor: string;
+	todoCompletedOpacity: number;
+	todoStrikethrough: boolean;
 }
 
 export interface CustomPreset {

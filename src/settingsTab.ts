@@ -12,6 +12,7 @@ import {
 import { mergeSemanticColors, parseSettingsImport } from "./settingsSchema";
 import { applyStyles } from "./styleEngine";
 import {
+	CheckboxShape,
 	CustomPreset,
 	HeadingsSettings,
 	HighlightShape,
@@ -62,7 +63,7 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 			{ id: "typography", label: "字体与排版" },
 			{ id: "headings", label: "标题样式" },
 			{ id: "zones", label: "区块与配色" },
-			{ id: "formats", label: "特殊格式与 Tag" },
+			{ id: "formats", label: "特殊格式、Todo 与 Tag" },
 		];
 
 		for (const tab of tabs) {
@@ -936,6 +937,112 @@ export class ThingsCustomizerSettingTab extends PluginSettingTab {
 		this.bindColorSetting(codeBody, "引用块背景色", "", formats.blockquoteBg, "rgba(15, 30, 51, 0.55)", false, (s, v) => {
 			s.formats.blockquoteBg = v;
 		});
+
+		const todoBody = this.createSectionCard(containerEl, "待办清单（Todo / Checkbox）");
+		new Setting(todoBody)
+			.setName("勾选框形状")
+			.addDropdown((d) => {
+				d.addOption("rounded", "圆角方形（Things 默认）");
+				d.addOption("circle", "圆形（Circle）");
+				d.addOption("square", "方角（Square）");
+				d.setValue(formats.todoCheckboxShape);
+				d.onChange(async (v) => {
+					formats.todoCheckboxShape = v as CheckboxShape;
+					await this.plugin.saveAndApply();
+				});
+			});
+		this.renderSliderSetting(todoBody, "勾选框尺寸（px）", "", 12, 24, 1, formats.todoCheckboxSize, async (v) => {
+			formats.todoCheckboxSize = v;
+			await this.plugin.saveAndApply();
+		});
+		this.bindColorSetting(
+			todoBody,
+			"未完成边框颜色",
+			"留空跟随次要文字色",
+			formats.todoUncheckedBorderColor,
+			"留空跟随默认",
+			true,
+			(s, v) => {
+				s.formats.todoUncheckedBorderColor = v;
+			}
+		);
+		this.bindColorSetting(
+			todoBody,
+			"未完成勾选框背景色",
+			"留空保持透明",
+			formats.todoUncheckedBg,
+			"transparent",
+			true,
+			(s, v) => {
+				s.formats.todoUncheckedBg = v;
+			}
+		);
+		this.bindColorSetting(
+			todoBody,
+			"未完成任务文字颜色",
+			"留空跟随正文颜色",
+			formats.todoUncheckedTextColor,
+			"留空跟随正文",
+			true,
+			(s, v) => {
+				s.formats.todoUncheckedTextColor = v;
+			}
+		);
+		this.bindColorSetting(
+			todoBody,
+			"已完成勾选框填充色",
+			"留空跟随当前主题强调色",
+			formats.todoCheckedBg,
+			"留空跟随强调色",
+			true,
+			(s, v) => {
+				s.formats.todoCheckedBg = v;
+			}
+		);
+		this.bindColorSetting(
+			todoBody,
+			"已完成对勾符号颜色",
+			"留空自动匹配高对比色",
+			formats.todoCheckmarkColor,
+			"留空自动高对比",
+			true,
+			(s, v) => {
+				s.formats.todoCheckmarkColor = v;
+			}
+		);
+		this.bindColorSetting(
+			todoBody,
+			"已完成任务文字颜色",
+			"留空跟随次要文字色",
+			formats.todoCompletedTextColor,
+			"留空跟随次要文字",
+			true,
+			(s, v) => {
+				s.formats.todoCompletedTextColor = v;
+			}
+		);
+		this.renderSliderSetting(
+			todoBody,
+			"已完成任务淡化透明度",
+			"",
+			0.2,
+			1.0,
+			0.05,
+			formats.todoCompletedOpacity,
+			async (v) => {
+				formats.todoCompletedOpacity = v;
+				await this.plugin.saveAndApply();
+			}
+		);
+		new Setting(todoBody)
+			.setName("已完成任务显示删除线")
+			.setDesc("开启后覆盖 Things 默认无删除线效果")
+			.addToggle((t) =>
+				t.setValue(formats.todoStrikethrough).onChange(async (v) => {
+					formats.todoStrikethrough = v;
+					await this.plugin.saveAndApply();
+				})
+			);
 	}
 
 	private renderSliderSetting(

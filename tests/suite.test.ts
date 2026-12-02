@@ -252,6 +252,42 @@ test("全量主题强调色变量与 Things 七色语义调色板编译与向后
 	assert.ok(css.includes("--color-pink: #EC4899;"));
 });
 
+test("Todo / Checkbox 样式编译与旧配置兼容", () => {
+	const merged = mergeWithDefaults({
+		formats: {
+			...DEFAULT_SETTINGS.formats,
+			todoCheckboxShape: "circle",
+			todoCheckboxSize: 18,
+			todoUncheckedBorderColor: "#38BDF8",
+			todoCheckedBg: "#10B981",
+			todoCheckmarkColor: "#FFFFFF",
+			todoCompletedTextColor: "#64748B",
+			todoCompletedOpacity: 0.5,
+			todoStrikethrough: true,
+		},
+	});
+	const css = compileStyles(merged);
+	assert.ok(css.includes("--checkbox-radius: 50%;"));
+	assert.ok(css.includes("--checkbox-size: 18px;"));
+	assert.ok(css.includes("--checkbox-border-color: #38BDF8;"));
+	assert.ok(css.includes("--checkbox-color: #10B981;"));
+	assert.ok(css.includes("--checkbox-marker-color: #FFFFFF;"));
+	assert.ok(css.includes("text-decoration: line-through;"));
+	assert.ok(css.includes("opacity: 0.5;"));
+
+	const noStrikeCss = compileStyles(
+		mergeWithDefaults({
+			formats: {
+				...DEFAULT_SETTINGS.formats,
+				todoCheckboxShape: "square",
+				todoStrikethrough: false,
+			},
+		})
+	);
+	assert.ok(noStrikeCss.includes("--checkbox-radius: 2px;"));
+	assert.ok(noStrikeCss.includes("text-decoration: none;"));
+});
+
 test("DOM 样式注入与彻底清理生命周期", () => {
 	const classSet = new Set<string>();
 	const headChildren: Array<{ id: string; textContent: string; remove: () => void }> = [];

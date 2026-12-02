@@ -40,12 +40,13 @@
 - **Things 七色语义调色板（全局）**：支持自定义 `--blue`、`--pink`、`--green`、`--yellow`、`--orange`、`--red`、`--purple`（同步映射 `--color-*`）及恢复默认七色。
 - **预览与提交分离取色器（`renderUniversalColorSetting`）**：支持取色板拾取与 `#RGB`/`#RRGGBB`/`#RRGGBBAA`/`rgb()`/`rgba()`/`transparent` 手工输入，保留原有 Alpha 透明度；修改实时预览页面效果，点击「保存」或按 `Enter` 落盘，点击「取消」、按 `Escape` 或离开页面自动回滚。
 
-### 2.5 特殊格式与 Tag（`特殊格式与 Tag`）
+### 2.5 特殊格式、Todo 与 Tag（`特殊格式、Todo 与 Tag`）
 - **加粗（Bold）**：文字颜色、字重、背景胶囊开关与底色、底部高亮线开关。
 - **斜体（Italic）**：文字颜色、取消斜体倾斜（保持汉字直立防发虚）、浅底色开关与背景色。
 - **高亮（Highlight）**：4 种形状（`classic` / `pill` / `underline` / `glow-box`）、背景/下划线色、文字颜色。
 - **标签（#Tag）**：4 种形状（`pill` / `rounded` / `square` / `outline`）、文字色、背景色、边框色、字号，保证实时预览拆分的 `.cm-hashtag-begin`/`.cm-hashtag-end` 与阅读视图 `a.tag` 一致。
 - **行内代码与引用块**：行内代码前/背景色与等宽字体、引用块左边框与背景色。
+- **待办清单（Todo / Checkbox）**：勾选框形状（`rounded` / `circle` / `square`）与尺寸（`12–24px`）、未完成边框/底色/文字色、已完成填充色/对勾色（留空自动跟随强调色）、完成文本颜色、淡化透明度及删除线开关，同时保留 Things 主题的自定义特殊任务图标（`[!]`、`[?]`、`[/]` 等）。
 
 ---
 
